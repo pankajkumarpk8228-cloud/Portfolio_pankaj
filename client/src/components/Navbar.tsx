@@ -71,6 +71,23 @@ export default function Navbar() {
             ))}
           </div>
 
+          {/* Profile avatar (desktop) */}
+          <div className="hidden md:flex items-center ml-4">
+            <Link href="/about" className="flex items-center gap-3">
+              <img
+                src="/profile.jpg"
+                alt="Pankaj Kumar"
+                onError={(e) => {
+                  // hide image if it fails to load (user may not have added it yet)
+                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                }}
+                className="w-10 h-10 rounded-full object-cover ring-2 ring-neon-cyan"
+                data-testid="img-profile"
+              />
+              <span className="hidden lg:inline font-mono text-sm text-foreground">Pankaj</span>
+            </Link>
+          </div>
+
           <Button
             variant="ghost"
             size="icon"

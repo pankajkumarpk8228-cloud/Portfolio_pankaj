@@ -4,8 +4,10 @@ import { type Server } from "http";
 import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import { nanoid } from "nanoid";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const viteLogger = createLogger();
 
 export async function setupVite(server: Server, app: Express) {
@@ -15,8 +17,17 @@ export async function setupVite(server: Server, app: Express) {
     allowedHosts: true as const,
   };
 
+  // Add Replit plugins if needed
+  const plugins = [...(viteConfig.plugins || [])];
+  if (process.env.NODE_ENV !== "production" && process.env.REPL_ID !== undefined) {
+    const cartographer = await import("@replit/vite-plugin-cartographer").then((m) => m.cartographer());
+    const devBanner = await import("@replit/vite-plugin-dev-banner").then((m) => m.devBanner());
+    plugins.push(cartographer, devBanner);
+  }
+
   const vite = await createViteServer({
     ...viteConfig,
+    plugins,
     configFile: false,
     customLogger: {
       ...viteLogger,
@@ -36,7 +47,7 @@ export async function setupVite(server: Server, app: Express) {
 
     try {
       const clientTemplate = path.resolve(
-        import.meta.dirname,
+        __dirname,
         "..",
         "client",
         "index.html",
